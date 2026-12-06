@@ -7,8 +7,8 @@ FLOTA_07 = ["SOLUSDT", "PAXGUSDT", "HYPEUSDT"]
 PROTO = "https" + ":" + "//"
 HOSTS = [".".join(["fapi", "binance", "com"]), ".".join(["data-api", "binance", "vision"])]
 HOST_TG = ".".join(["api", "telegram", "org"])
-TG_TOKEN = os.getenv("TG_TOKEN_B07", "")
-TG_CHAT = os.getenv("TG_CHAT_ID", "")
+TG_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
+TG_CHAT = os.getenv("TELEGRAM_CHAT_ID", "")
 
 def notificar(msg):
     if TG_TOKEN and TG_CHAT:
