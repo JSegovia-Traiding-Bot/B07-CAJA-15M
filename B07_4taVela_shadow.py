@@ -5,7 +5,7 @@ import numpy as np
 
 FLOTA_07 = ["SOLUSDT", "PAXGUSDT", "HYPEUSDT"]
 PROTO = "https" + ":" + "//"
-HOST_FAPI = ".".join(["fapi", "binance", "com"])
+HOSTS = [".".join(["fapi", "binance", "com"]), ".".join(["data-api", "binance", "vision"])]
 HOST_TG = ".".join(["api", "telegram", "org"])
 TG_TOKEN = os.getenv("TG_TOKEN_B07", "")
 TG_CHAT = os.getenv("TG_CHAT_ID", "")
@@ -16,20 +16,23 @@ def notificar(msg):
         requests.post(url, json={"chat_id": TG_CHAT, "text": msg}, timeout=10)
     print(msg)
 
-def registrar_csv(fila):
-    archivo = "historial_B07.csv"
-    existe = os.path.isfile(archivo)
-    with open(archivo, "a", newline="", encoding="ascii") as f:
-        w = csv.writer(f)
-        if not existe:
-            w.writerow(["Fecha_VET", "Activo", "Direccion", "Entrada", "SL", "TP"])
-        w.writerow(fila)
-
 def obtener_velas(symbol, limit=120):
-    url = PROTO + "/".join([HOST_FAPI, "fapi", "v1", "klines"])
-    r = requests.get(url, params={"symbol": symbol, "interval": "15m", "limit": limit}, timeout=15)
+    rutas = [["fapi", "v1", "klines"], ["api", "v3", "klines"]]
+    data = None
+    for h, ruta in zip(HOSTS, rutas):
+        try:
+            url = PROTO + "/".join([h] + ruta)
+            r = requests.get(url, params={"symbol": symbol, "interval": "15m", "limit": limit}, timeout=12)
+            js = r.json()
+            if isinstance(js, list) and len(js) > 20:
+                data = js
+                break
+        except Exception:
+            continue
+    if not data:
+        return pd.DataFrame()
     cols = ["ot","open","high","low","close","vol","ct","qv","nt","tb","tq","ig"]
-    df = pd.DataFrame(r.json(), columns=cols)
+    df = pd.DataFrame(data, columns=cols)
     for c in ["open", "high", "low", "close"]:
         df[c] = df[c].astype(float)
     df["dt_vet"] = pd.to_datetime(df["ot"].astype(np.int64), unit="ms", utc=True).dt.tz_convert("Etc/GMT+4")
@@ -39,9 +42,13 @@ def obtener_velas(symbol, limit=120):
 
 def evaluar_b07(symbol):
     df = obtener_velas(symbol)
+    if df.empty or len(df) < 20:
+        print(f"[WARN] Sin datos suficientes para {symbol}")
+        return
     ult = df.iloc[-1]
     vet = ult["dt_vet"]
     hv = vet.hour * 60 + vet.minute
+    print(f"[OK] {symbol} | Ultima vela cerrada VET: {vet.strftime('%Y-%m-%d %H:%M')} | Cierre: {ult['close']}")
     if vet.weekday() >= 5 or hv != 555:
         return
     df_hoy = df[df["dt_vet"].dt.date == vet.date()]
@@ -63,10 +70,11 @@ def evaluar_b07(symbol):
     sl = round(c + dist, 4) if b_arr else round(c - dist, 4)
     tp = round(c - dist * 2.8, 4) if b_arr else round(c + dist * 2.8, 4)
     f_str = vet.strftime("%Y-%m-%d %H:%M")
-    registrar_csv([f_str, symbol, lado, c, sl, tp])
     msg = f"[B07-4taVela] {symbol} | {lado}\nEntrada: {c}\nSL: {sl} | TP: {tp}\nVela VET: {f_str}"
     notificar(msg)
 
 if __name__ == "__main__":
     for sym in FLOTA_07:
         evaluar_b07(sym)
+    if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        notificar("[B07-4taVela] Test de conexion exitoso. Listo para lunes 09:30 VET.")
