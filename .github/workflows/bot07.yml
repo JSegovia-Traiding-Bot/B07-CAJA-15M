@@ -1,0 +1,23 @@
+name: B07-4taVela Shadow
+on:
+  schedule:
+    - cron: '31 13 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar librerias
+        run: pip install -r requirements.txt
+      - name: Ejecutar B07-4taVela
+        env:
+          TG_TOKEN_B07: ${{ secrets.TG_TOKEN_B07 }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python B07_4taVela_shadow.py
