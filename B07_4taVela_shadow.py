@@ -11,10 +11,13 @@ TG_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 TG_CHAT = os.getenv("TELEGRAM_CHAT_ID", "")
 
 def notificar(msg):
-    if TG_TOKEN and TG_CHAT:
-        url = PROTO + "/".join([HOST_TG, "bot" + TG_TOKEN, "sendMessage"])
-        requests.post(url, json={"chat_id": TG_CHAT, "text": msg}, timeout=10)
     print(msg)
+    if not TG_TOKEN or not TG_CHAT:
+        print("[ERR] Faltan secretos TELEGRAM_TOKEN o TELEGRAM_CHAT_ID")
+        return
+    url = PROTO + "/".join([HOST_TG, "bot" + TG_TOKEN, "sendMessage"])
+    r = requests.post(url, json={"chat_id": TG_CHAT, "text": msg}, timeout=10)
+    print("[TG STATUS]", r.status_code, r.text)
 
 def obtener_velas(symbol, limit=120):
     rutas = [["fapi", "v1", "klines"], ["api", "v3", "klines"]]
