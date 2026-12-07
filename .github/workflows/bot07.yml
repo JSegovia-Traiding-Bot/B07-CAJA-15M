@@ -1,19 +1,22 @@
 name: B07-4taVela Shadow
 on:
   schedule:
-    - cron: '31 13 * * 1-5'
+    - cron: '1,16,31,46 * * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar codigo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
       - name: Configurar Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - name: Instalar librerias
         run: pip install -r requirements.txt
       - name: Ejecutar B07-4taVela
@@ -21,3 +24,9 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python B07_4taVela_shadow.py
+      - name: Guardar memoria del bot
+        run: |
+          git config user.name "B07 Shadow"
+          git config user.email "bot07@lab.local"
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizacion vela 15m" && git push)
