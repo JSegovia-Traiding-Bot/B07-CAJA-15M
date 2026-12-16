@@ -44,30 +44,22 @@ def ajustar_lote(sym, qty_t, precio):
 
 def descargar_futuros_15m(sym, limite=150):
     try:
-        url_b = PROTO + "/".join(["bybit.com", "v5", "market", "kline"])
-        r = requests.get(url_b, params={"category": "linear", "symbol": sym, "interval": "15", "limit": min(limite, 1000)}, timeout=15)
+        contrato = sym.replace("USDT", "_USDT")
+        url_g = PROTO + "/".join(["api.gateio.ws", "api", "v4", "futures", "usdt", "candlesticks"])
+        r = requests.get(url_g, params={"contract": contrato, "interval": "15m", "limit": min(limite, 1000)}, timeout=15)
         if r.status_code == 200:
-            lista = r.json().get("result", {}).get("list", [])
-            if lista:
-                df = pd.DataFrame(list(reversed(lista)), columns=["ot","open","high","low","close","vol","to"])[["ot","open","high","low","close","vol"]].iloc[:-1].reset_index(drop=True)
-                for col in ["open","high","low","close","vol"]: df[col] = df[col].astype(float)
-                df["ot"] = df["ot"].astype(np.int64)
+            lista = r.json()
+            if lista and len(lista) > 20:
+                df = pd.DataFrame(lista)[["t", "o", "h", "l", "c", "v"]].iloc[:-1].reset_index(drop=True)
+                df.columns = ["ot", "open", "high", "low", "close", "vol"]
+                for col in ["open", "high", "low", "close", "vol"]:
+                    df[col] = df[col].astype(float)
+                df["ot"] = (df["ot"].astype(np.int64)) * 1000
                 return preparar_datos(df)
-    except Exception:
-        pass
-    try:
-        url_o = PROTO + "/".join(["okx.com", "api", "v5", "market", "candles"])
-        r = requests.get(url_o, params={"instId": sym.replace("USDT", "-USDT-SWAP"), "bar": "15m", "limit": 150}, timeout=15)
-        if r.status_code == 200:
-            lista = r.json().get("data", [])
-            if lista:
-                df = pd.DataFrame(list(reversed(lista))).iloc[:-1, :6].reset_index(drop=True)
-                df.columns = ["ot","open","high","low","close","vol"]
-                for col in ["open","high","low","close","vol"]: df[col] = df[col].astype(float)
-                df["ot"] = df["ot"].astype(np.int64)
-                return preparar_datos(df)
-    except Exception:
-        pass
+        else:
+            print(f"[WARN] {contrato} HTTP {r.status_code}")
+    except Exception as e:
+        print(f"[ERR] {sym}: {e}")
     return pd.DataFrame()
 
 def preparar_datos(df):
