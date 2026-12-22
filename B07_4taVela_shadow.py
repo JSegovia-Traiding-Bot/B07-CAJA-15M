@@ -22,7 +22,7 @@ def enviar_telegram(msg):
                 requests.post(url, json={"chat_id": cid, "text": msg, "parse_mode": "Markdown"}, timeout=15)
                 break
             except Exception as e:
-                print(f"Error Telegram (intento {intento + 1}):", e)
+                print(f"Error Telegram (intento {intent + 1}):", e)
                 time.sleep(2)
 
 def cargar_estado():
@@ -45,7 +45,7 @@ def ajustar_lote(sym, qty_t, precio):
     qty = round(math.floor(qty_t / r["step"]) * r["step"], 6)
     return qty if (qty >= r["min_q"] and (qty * precio) >= r["min_n"]) else 0.0
 
-def descargar_futuros_15m(sym, limite=250):
+def descargar_futuros_15m(sym, limite=1000):
     try:
         contrato = sym.replace("USDT", "_USDT")
         url_g = PROTO + "/".join(["api.gateio.ws", "api", "v4", "futures", "usdt", "candlesticks"])
@@ -95,7 +95,7 @@ def evaluar_b07_short_hasta(df, idx_fin):
 def ejecutar_ciclo():
     st = cargar_estado()
     for sym in ACTIVOS:
-        df = descargar_futuros_15m(sym, 250)
+        df = descargar_futuros_15m(sym, 1000)
         if df.empty or len(df) < 20: continue
         ult_registrada = st.get("ultimas_velas", {}).get(sym, 0)
         if ult_registrada == 0:
