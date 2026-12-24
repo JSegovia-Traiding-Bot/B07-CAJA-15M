@@ -1,11 +1,11 @@
 {
   "balance": 60.0,
   "ultimas_velas": {
-    "OPUSDT": 1798118100000,
-    "AVAXUSDT": 1798118100000,
-    "SOLUSDT": 1798118100000,
-    "ATOMUSDT": 1798118100000,
-    "LTCUSDT": 1798118100000
+    "OPUSDT": 1798121700000,
+    "AVAXUSDT": 1798121700000,
+    "SOLUSDT": 1798121700000,
+    "ATOMUSDT": 1798121700000,
+    "LTCUSDT": 1798121700000
   },
   "posiciones": {
     "SOLUSDT": {
@@ -15,7 +15,7 @@
       "tp": 59.5666,
       "qty": 1.04,
       "tin": "2026-12-24 09:15",
-      "barras": 0
+      "barras": 4
     }
   },
   "historial": []
