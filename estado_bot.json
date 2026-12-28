@@ -1,11 +1,11 @@
 {
-  "balance": 59.58,
+  "balance": 59.16,
   "ultimas_velas": {
-    "OPUSDT": 1798444800000,
-    "AVAXUSDT": 1798444800000,
-    "SOLUSDT": 1798444800000,
-    "ATOMUSDT": 1798444800000,
-    "LTCUSDT": 1798444800000
+    "OPUSDT": 1798484400000,
+    "AVAXUSDT": 1798484400000,
+    "SOLUSDT": 1798484400000,
+    "ATOMUSDT": 1798484400000,
+    "LTCUSDT": 1798484400000
   },
   "posiciones": {},
   "historial": [
@@ -17,6 +17,15 @@
       "Motivo": "SL",
       "PyG": -0.42,
       "Balance": 59.58
+    },
+    {
+      "Activo": "AVAXUSDT",
+      "Dir": "SHORT",
+      "Entrada": "2026-12-28 09:15",
+      "Salida": "2026-12-28 09:30",
+      "Motivo": "SL",
+      "PyG": -0.42,
+      "Balance": 59.16
     }
   ]
 }
